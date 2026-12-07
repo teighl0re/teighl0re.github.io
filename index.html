@@ -1,114 +1,82 @@
 <!--Programmed by Taylor Coffey
-Date: 11/23/26
-Program 5 for CIT 140
-This program is designed to read student information from a JSON file
-and display the students in a table based on their major.
+Date: 12/4/26
+Program 6 for CIT 140
+This program is designed to display all of the traffic tickets from a JSON file.
+Based on the index page provided for the assignment.
 -->
 
-<!DOCTYPE HTML>
-<html>
-<head>
+<!DOCTYPE html>
+<html><head><title>speeding tickets</title>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+ <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+ <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
 
-    <title>Program 5: Students by Major</title>
+ <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script> 
 
-    <!--Bootstrap stylesheet-->
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css" rel="stylesheet">
-
-    <!--Handlebars library-->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.8/handlebars.min.js"></script>
-
-    <script type="text/javaScript">
-        var students = [];
-
-        // Read the JSON file using an Ajax request
-        function loadStudents()
-        {
-            var request = new XMLHttpRequest();
-
-            request.onreadystatechange = function()
-            {
-                if (request.readyState == 4)
-                {
-                    if (request.status == 200)
-                    {
-                        students = JSON.parse(request.responseText);
-                    }
-                    else
-                    {
-                        document.getElementById("results").innerHTML =
-                            "The student data could not be loaded.";
-                    }
-                }
-            };
-
-            request.open("GET", "cit5students.json", true);
-            request.send();
-        }
-
-        function displayMajor(major)
-        {
-            var filteredStudents;
-            var source;
-            var template;
-            var tableHTML;
-
-            // Filter the students by major
-            filteredStudents = students.filter(function(student)
-            {
-                return student.major == major;
-            });
-
-            // Sort the students alphabetically by name
-            filteredStudents.sort(function(a, b)
-            {
-                return a.name.localeCompare(b.name);
-            });
-
-            // Get the Handlebars template
-            source = document.getElementById("student-template").innerHTML;
-            template = Handlebars.compile(source);
-            tableHTML = template({students: filteredStudents});
-
-            document.getElementById("results").innerHTML = tableHTML;
-        }
-    </script>
 </head>
-<body onload="loadStudents()">
+<body>
 
-    <div class="container">
-        <h2>Select a Major</h2>
+<div class="container">
+<nav class="navbar navbar-inverse">
 
-        <button type="button" class="btn btn-default"
-            onclick="displayMajor('CIT')">CIT Majors</button>
-
-        <button type="button" class="btn btn-default"
-            onclick="displayMajor('BUS')">Business Majors</button>
-
-        <h3>We filter our dataset by major</h3>
-
-        <div id="results"></div>
+    <div class="navbar-header">
+        <a class="navbar-brand" href="#">Our Website</a>
+    </div>
+    <div>
+       <ul class="nav navbar-nav">
+           <li class="active"><a href="index.html">All Tickets</a></li>
+           <li><a href="25over.html">25mph or more over</a></li>
+       </ul>
     </div>
 
-    <!--Handlebars template used to create the student table-->
-    <script id="student-template" type="text/x-handlebars-template">
-        <table class="table table-striped">
-            <tr>
-                <th>Name</th>
-                <th>Major</th>
-                <th>Midterm</th>
-                <th>Final</th>
-            </tr>
+</nav>    <!-- end nav-bar -->
 
-            {{#each students}}
-            <tr>
-                <td>{{name}}</td>
-                <td>{{major}}</td>
-                <td>{{midterm}}</td>
-                <td>{{final}}</td>
-            </tr>
-            {{/each}}
-        </table>
-    </script>
+<div id="ticketApp">
 
-</body>
-</html>
+     <h2>Tickets July 4, 2014, Minneapolis/St. Paul</h2>
+          
+          <table class="table table-bordered table-striped">
+              <tbody>
+              <tr>
+                  <th>Ticket ID</th>
+                  <th>Time</th>
+                  <th>Posted Speed</th>
+                  <th>MPH Over</th>
+                  <th>Violator Sex</th>
+              </tr>
+              <tr v-for="ticket in tickets" :key="ticket.tid">
+                  <td>{{ticket.tid}}</td>
+                  <td>{{ticket.stop_time}}</td>
+                  <td>{{ticket.posted_speed}}</td>
+                  <td>{{ticket.actual_speed - ticket.posted_speed}}</td> 
+                  <td>{{ticket.violator_sex}}</td>
+              </tr>
+              </tbody>
+         </table>
+  
+</div>   <!-- end ticketApp -->
+</div>   <!-- end class= 'container' -->
+
+<script>
+       let app = Vue.createApp({
+            data() {     // returns an object of data
+                return {
+                    tickets: [],           // array to hold ticket data
+                }
+            },
+            created() {      // section executes as page loads
+                this.getData();  // load json data as page loads
+            },
+            methods: {    // ajax request
+                async getData() {
+                    const response = await fetch('tickets1.json');
+                    this.tickets = await response.json();
+                },
+            }
+          })
+      
+      app.mount('#ticketApp');   //in which div to mount the vue app
+		  
+
+</script>
+</body></html>
